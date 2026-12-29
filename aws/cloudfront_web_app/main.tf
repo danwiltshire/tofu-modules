@@ -129,8 +129,8 @@ resource "aws_s3_bucket_policy" "cloudfront" {
         Principal = "*"
         Action    = "s3:PutObject"
         NotResource = [
-          for extension in var.allowed_upload_extensions :
-          "${module.aws_s3_bucket.arn}/*.${extension}"
+          for pattern in local.allowed_upload_patterns :
+          "${module.aws_s3_bucket.arn}/${pattern}"
         ]
       }
     ]
