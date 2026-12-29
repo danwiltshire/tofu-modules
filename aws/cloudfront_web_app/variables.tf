@@ -39,15 +39,12 @@ variable "hosted_zone_name" {
 
 variable "allowed_upload_extensions" {
   type        = list(string)
-  default     = ["js", "json", "ico", "svg", "html", "css"]
-  description = "File extensions that may be uploaded to the web application bucket."
+  default     = ["*.js", "*.json", "*.ico", "*.svg", "*.html", "*.css"]
+  description = "S3 object patterns that may be uploaded to the web application bucket. Bare extensions remain supported and are treated as wildcard extension patterns."
 
   validation {
-    condition = length(var.allowed_upload_extensions) > 0 && alltrue([
-      for extension in var.allowed_upload_extensions :
-      can(regex("^[[:alnum:]]+$", extension))
-    ])
-    error_message = "allowed_upload_extensions must contain at least one alphanumeric extension without a leading dot."
+    condition     = length(var.allowed_upload_extensions) > 0
+    error_message = "allowed_upload_extensions must contain at least one S3 object pattern."
   }
 }
 
