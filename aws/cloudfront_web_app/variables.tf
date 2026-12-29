@@ -27,7 +27,14 @@ variable "context" {
 }
 
 variable "domain_name" {
-  type = string
+  type        = string
+  description = "The fully qualified domain name served by the CloudFront distribution."
+}
+
+variable "hosted_zone_name" {
+  type        = string
+  default     = null
+  description = "Optional Route 53 public hosted zone name for domain_name. When unset, the zone is inferred by removing the first label from domain_name."
 }
 
 variable "allowed_upload_extensions" {

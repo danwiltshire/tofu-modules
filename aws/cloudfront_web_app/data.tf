@@ -7,6 +7,6 @@ data "aws_cloudfront_response_headers_policy" "security" {
 }
 
 data "aws_route53_zone" "this" {
-  name         = local.parent_domain
+  name         = local.hosted_zone_name
   private_zone = false
 }
