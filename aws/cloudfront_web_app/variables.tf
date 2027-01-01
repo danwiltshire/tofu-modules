@@ -37,6 +37,12 @@ variable "hosted_zone_name" {
   description = "Optional Route 53 public hosted zone name for domain_name. When unset, the zone is inferred by removing the first label from domain_name."
 }
 
+variable "create_apex_records" {
+  type        = bool
+  default     = false
+  description = "Whether to serve the hosted-zone apex through CloudFront and include it in the ACM certificate, alongside domain_name. Defaults to false."
+}
+
 variable "allowed_upload_extensions" {
   type        = list(string)
   default     = ["*.js", "*.json", "*.ico", "*.svg", "*.html", "*.css"]
