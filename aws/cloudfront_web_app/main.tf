@@ -9,8 +9,12 @@ module "aws_s3_bucket" {
 
 
 resource "aws_acm_certificate" "dashboard" {
-  region            = "us-east-1"
-  domain_name       = var.domain_name
+  region      = "us-east-1"
+  domain_name = var.domain_name
+  subject_alternative_names = [
+    for domain_name in local.domain_names :
+    domain_name if domain_name != var.domain_name
+  ]
   validation_method = "DNS"
 
   lifecycle {
@@ -70,7 +74,7 @@ resource "aws_cloudfront_distribution" "dashboard" {
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
   http_version        = "http2and3"
-  aliases             = [var.domain_name]
+  aliases             = local.domain_names
 
   origin {
     domain_name              = module.aws_s3_bucket.bucket_regional_domain_name
@@ -138,10 +142,21 @@ resource "aws_s3_bucket_policy" "cloudfront" {
 }
 
 resource "aws_route53_record" "dashboard" {
-  for_each = toset(["A", "AAAA"])
-  zone_id  = data.aws_route53_zone.this.zone_id
-  name     = var.domain_name
-  type     = each.value
+  for_each = {
+    for record in flatten([
+      for domain_name in local.domain_names : [
+        for type in ["A", "AAAA"] : {
+          key         = domain_name == var.domain_name ? type : "${domain_name}-${type}"
+          domain_name = domain_name
+          type        = type
+        }
+      ]
+    ]) : record.key => record
+  }
+
+  zone_id = data.aws_route53_zone.this.zone_id
+  name    = each.value.domain_name
+  type    = each.value.type
 
   alias {
     name                   = aws_cloudfront_distribution.dashboard.domain_name
